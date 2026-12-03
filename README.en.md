@@ -1,20 +1,45 @@
 # Sweep
 
-Sweep is a native macOS cleaner and app uninstaller. Review what takes up space, choose what to clean, and move confirmed files to the Trash. [简体中文](README.md)
+A native macOS cleaner and app uninstaller. Review what takes up space before choosing which files to move to the Trash. The interface uses SwiftUI, with C and Objective-C components for directory traversal, file identification, and process inspection. [简体中文](README.md)
 
-The interface is built with SwiftUI, with C and Objective-C components for directory traversal, file identification, and process inspection.
+[![Download source ZIP](https://img.shields.io/badge/Download-Source%20ZIP-0071E3?logo=github)](https://github.com/huangzhuonan000-jpg/Sweep/archive/refs/heads/main.zip) [![CI](https://github.com/huangzhuonan000-jpg/Sweep/actions/workflows/ci.yml/badge.svg)](https://github.com/huangzhuonan000-jpg/Sweep/actions/workflows/ci.yml) ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-495466) ![Apple Silicon](https://img.shields.io/badge/Apple-Silicon-495466) [![MIT](https://img.shields.io/badge/License-MIT-247747)](LICENSE)
 
-## What it does
+## Screenshots
 
-- **Disk check.** Review categories such as caches, old logs, and old installers in Downloads alongside their paths and estimated sizes. Browser web caches are opt-in.
-- **App uninstall.** Pick an app from the list or drop a local `.app` from a supported location. Choose separately whether to remove the app itself and any files Sweep can verify belong to it. After saving your work, you can confirm quitting the app and forcibly stopping verified processes that remain running, including background helpers with no Dock icon.
-- **Orphaned files.** Review possible leftovers from uninstalled apps and inspect their ownership and paths.
-- **Large files.** See how large files are distributed in Downloads or unprotected areas of your home folder. Filter by size threshold and file type.
-- **Startup items.** View personal and system-level third-party LaunchAgents and LaunchDaemons. Disable supported items by backing up their original configuration, then restore them in Sweep. Manage other login items in macOS System Settings.
+The app interface is in Simplified Chinese. These screenshots use Sweep’s actual interface components with synthetic demo data.
+
+[![Disk check showing capacity, recommended reclaimable space, caches to review, and protection groups](docs/images/health-overview.png)](docs/images/health-overview.png)
+
+**Disk check.** The green section shows recommended cleanup items. Browser web caches and old installers in the amber section need individual review.
+
+| App uninstall | Large files |
+| --- | --- |
+| [![The app list shows running process counts and the related-file detail shows a locked item and uninstall controls](docs/images/app-uninstall.png)](docs/images/app-uninstall.png) | [![Large-file view showing size by category, scan scope, size threshold, and selectable files](docs/images/large-files.png)](docs/images/large-files.png) |
+| Review running status, verified related files, and locked items before choosing what goes to the Trash. The image shows the list and detail sheet side by side for readability. | Filter by size, scope, and type to see which files take up the most space. |
+
+## Safe cleanup workflow
+
+```mermaid
+flowchart LR
+    A["Scan and verify ownership"] --> B["Apply safety checks<br/>Lock system files, documents, and credentials"]
+    B --> C["Confirm the items individually"]
+    C --> D["Move to Trash with macOS<br/>Put Back before emptying the Trash"]
+```
+
+## Features and safety boundaries
+
+| Module | What it does | Safety boundary |
+| --- | --- | --- |
+| Disk check | Browse caches, old logs, and old installers in Downloads by category. Preview paths and estimated reclaimable space. | Browser web caches are opt-in. Login data and bookmarks are protected. |
+| App uninstall | Choose an app from the list or drop a local `.app` from a supported location. Select the app itself and verified app data separately. | Save your work before confirming a quit or forcing verified processes to stop, including background helpers with no Dock icon. |
+| Orphaned files | Review possible leftovers from uninstalled apps. | Check each path and its ownership. Shared files and files whose ownership cannot be verified are kept. |
+| Large files | Filter by size and type in Downloads or unprotected areas of your home folder. | Check which files you still need and verify backups before moving anything. |
+| Startup items | View personal and system-level third-party LaunchAgents and LaunchDaemons. Back up the original configuration to disable an item, then restore it in Sweep. | System-level changes require administrator confirmation. Use macOS System Settings for other login items. |
+| Read-only preview | Use `--read-only` to browse scan results and confirmation lists. | File moves, process termination, startup changes, and writes to scan records are disabled. |
 
 ## Requirements and build
 
-Sweep runs on Apple Silicon Macs with macOS 14 or later. Building from source requires an Xcode toolchain with Swift 6, the macOS SDK, and Python 3. The app interface is currently in Simplified Chinese.
+Sweep runs on Apple Silicon Macs with macOS 14 or later. Building from source requires an Xcode toolchain with Swift 6, the macOS SDK, and Python 3.
 
 Run this command from the repository root. When it finishes, open `dist/Sweep.app` in Finder.
 

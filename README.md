@@ -1,20 +1,45 @@
 # Sweep
 
-Sweep is a native macOS cleaner and app uninstaller. Review what takes up space, choose what to clean, and move confirmed files to the Trash. [English](README.en.md)
+原生 macOS 磁盘清理和应用卸载工具。先看清占用，再决定哪些文件要移入废纸篓。界面使用 SwiftUI，目录遍历、文件识别和进程识别由 C 与 Objective-C 组件辅助完成。[English](README.en.md)
 
-Sweep 是一款原生 macOS 磁盘清理和应用卸载工具。界面使用 SwiftUI，目录遍历、文件识别和进程识别由 C 与 Objective-C 组件辅助完成。
+[![下载源码 ZIP](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E6%BA%90%E7%A0%81%20ZIP-0071E3?logo=github)](https://github.com/huangzhuonan000-jpg/Sweep/archive/refs/heads/main.zip) [![CI](https://github.com/huangzhuonan000-jpg/Sweep/actions/workflows/ci.yml/badge.svg)](https://github.com/huangzhuonan000-jpg/Sweep/actions/workflows/ci.yml) ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-495466) ![Apple Silicon](https://img.shields.io/badge/Apple-Silicon-495466) [![MIT](https://img.shields.io/badge/License-MIT-247747)](LICENSE)
 
-## 可以做什么
+## 界面预览
 
-- **一键体检。** 按类别查看缓存、旧日志和下载的旧安装包，预览路径与预计可释放空间。浏览器网页缓存需要手动勾选。
-- **应用卸载。** 从列表选择应用，或拖入本机受支持位置中的 `.app`。可以单独选择应用本体和能核实归属的关联文件。保存工作后，可以确认退出应用并强制结束仍在运行且已核实归属的进程，包括未显示在 Dock 里的后台辅助进程。
-- **孤儿残留。** 查找已卸载应用可能留下的资料，按条检查归属和路径。
-- **大文件雷达。** 在下载目录或个人目录的非保护区查看大文件分布，按大小门槛和文件类型筛选。
-- **开机自启。** 查看个人及系统级第三方 LaunchAgent 和 LaunchDaemon，通过备份原配置停用受支持的自启项，再从 Sweep 恢复。其他登录项可在 macOS 系统设置中管理。
+界面为简体中文。以下画面使用 Sweep 的真实界面组件和虚构演示数据。
+
+[![磁盘体检显示容量、推荐释放空间、待复核缓存和保护分组](docs/images/health-overview.png)](docs/images/health-overview.png)
+
+**磁盘体检。** 绿色区显示推荐清理的项目，黄色区的浏览器网页缓存和旧安装包需要逐项确认。
+
+| 应用卸载 | 大文件雷达 |
+| --- | --- |
+| [![应用列表显示运行中的进程数，关联文件明细包含锁定项和卸载按钮](docs/images/app-uninstall.png)](docs/images/app-uninstall.png) | [![大文件雷达显示分类占比、扫描范围、大小门槛和待选文件](docs/images/large-files.png)](docs/images/large-files.png) |
+| 查看运行状态、已核实的关联文件和锁定项，再选择要移入废纸篓的内容。为便于阅读，图中将列表和详情并排展示。 | 按大小、范围和类型筛选，查看哪些文件最占空间。 |
+
+## 安全清理流程
+
+```mermaid
+flowchart LR
+    A["扫描与归属核验"] --> B["安全护栏过滤<br/>锁定系统核心、文稿和凭据"]
+    B --> C["用户逐项确认清单"]
+    C --> D["经 macOS 移入废纸篓<br/>清空前可放回原处"]
+```
+
+## 功能与安全边界
+
+| 模块 | 可以做什么 | 安全边界 |
+| --- | --- | --- |
+| 一键体检 | 按类别查看缓存、旧日志和下载的旧安装包，预览路径和预计可释放空间。 | 浏览器网页缓存需手动勾选，登录资料和书签受保护。 |
+| 应用卸载 | 从列表选择应用，或拖入本机受支持位置中的 `.app`，分别选择应用本体与能核实归属的资料。 | 请先保存工作，再确认退出或强制结束已核实归属的进程，含未出现在 Dock 的后台辅助进程。 |
+| 孤儿残留 | 查看已卸载应用可能留下的资料。 | 逐条核对路径和归属，共享或无法核实的资料会保留。 |
+| 大文件雷达 | 在下载目录或个人目录非保护区按大小和类型筛选。 | 移动前请确认仍需要哪些文件，并检查备份。 |
+| 开机自启 | 查看个人和系统级第三方 LaunchAgent、LaunchDaemon，备份原配置后停用，之后可从 Sweep 恢复。 | 系统级变更需要管理员确认。其他登录项可在 macOS 系统设置中管理。 |
+| 只读预览 | 用 `--read-only` 浏览扫描结果和确认清单。 | 禁止文件移动、结束进程、修改启动项及写入扫描记录。 |
 
 ## 系统要求与构建
 
-运行需要 Apple Silicon Mac 和 macOS 14 或更新版本。源码构建需要带 Swift 6、macOS SDK 和 Python 3 的 Xcode 工具链。界面目前为简体中文。
+运行需要 Apple Silicon Mac 和 macOS 14 或更新版本。源码构建需要带 Swift 6、macOS SDK 和 Python 3 的 Xcode 工具链。
 
 从仓库根目录运行以下命令。构建完成后，用访达打开 `dist/Sweep.app`。
 
